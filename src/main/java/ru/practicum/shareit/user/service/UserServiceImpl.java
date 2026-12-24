@@ -2,6 +2,7 @@ package ru.practicum.shareit.user.service;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import ru.practicum.shareit.exception.ConflictException;
 import ru.practicum.shareit.exception.NotFoundException;
 import ru.practicum.shareit.exception.ValidationException;
 import ru.practicum.shareit.user.User;
@@ -37,7 +38,6 @@ public class UserServiceImpl implements UserService {
                     || !user.getEmail().matches("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+$")) {
                 throw new ValidationException("Некорректный формат электронной почты");
             }
-
             checkEmailIsUnique(user.getEmail(), user.getId());
             oldUser.setEmail(user.getEmail());
         }
@@ -71,7 +71,7 @@ public class UserServiceImpl implements UserService {
         for (User user : userStorage.getAll()) {
             if (user.getEmail().equalsIgnoreCase(email)
                     && !user.getId().equals(userId)) {
-                throw new ValidationException("Пользователь с таким email уже существует");
+                throw new ConflictException("Пользователь с таким email уже существует");
             }
         }
     }
